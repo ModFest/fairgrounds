@@ -97,4 +97,14 @@ public class BoothData {
 	public void setStatus(@Nullable BoothStatus status) {
 		this.status = status;
 	}
+
+	@Override
+	public String toString() {
+		return "BoothData[" +
+			   "markerPos=" + markerPos +
+			   ", warp=" + warp +
+			   ", itemIcon=" + itemIcon +
+			   ", status=" + status +
+			   ']';
+	}
 }

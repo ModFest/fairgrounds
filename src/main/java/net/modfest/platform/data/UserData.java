@@ -97,6 +97,18 @@ public class UserData {
 		return submissions;
 	}
 
+	@Override
+	public String toString() {
+		return "UserData[" +
+			   "submissions=" + submissions +
+			   ", id=" + id +
+			   ", pronouns=" + pronouns +
+			   ", minecraftAccounts=" + minecraftAccounts +
+			   ", discordId='" + discordId +
+			   ", role=" + role +
+			   ']';
+	}
+
 	public enum Role implements StringRepresentable {
 		NONE,
 		VOLUNTEER,

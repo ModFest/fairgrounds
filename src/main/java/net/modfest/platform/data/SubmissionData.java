@@ -100,4 +100,17 @@ public class SubmissionData {
 	public List<UUID> authorAccounts() {
 		return authorAccounts;
 	}
+
+	@Override
+	public String toString() {
+		return "SubmissionData[" +
+			   "id=" + id +
+			   ", name=" + name +
+			   ", modId=" + modId +
+			   ", description=" + description +
+			   ", authors=" + authors +
+			   ", boothData=" + boothData +
+			   ", authorAccounts=" + authorAccounts +
+			   ']';
+	}
 }
