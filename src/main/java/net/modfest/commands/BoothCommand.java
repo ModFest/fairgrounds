@@ -1,10 +1,11 @@
 package net.modfest.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceKeyArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
@@ -22,8 +23,11 @@ import net.modfest.commands.arguments.WarpDirectionArgument;
 import net.modfest.platform.data.BoothData;
 import net.modfest.platform.data.BoothStatus;
 import net.modfest.platform.data.SubmissionData;
+import net.modfest.platform.data.UserData;
 import net.modfest.platform.data.WarpCoordinates;
 import net.modfest.platform.data.WarpCoordinates.Direction;
+import net.modfest.platform.data.api.ApiConnectionException;
+import net.modfest.util.Exceptions;
 import net.modfest.util.Text;
 
 import java.util.concurrent.CompletableFuture;
@@ -33,7 +37,10 @@ import static net.minecraft.commands.Commands.literal;
 import static net.modfest.commands.FairgroundsCommands.ASYNC_PREFIX;
 
 public class BoothCommand {
+	private static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(Component.translatable("command.fairgrounds.booth.error.not_a_player"));
+	private static final SimpleCommandExceptionType ERROR_UNKNOWN_USER = new SimpleCommandExceptionType(Component.translatable("command.fairgrounds.booth.error.unknown_user"));
 	private static final DynamicCommandExceptionType ERROR_INVALID_ITEM = new DynamicCommandExceptionType(value -> Component.translatable("command.fairgrounds.booth.error.invalid_item", value));
+	public static final Component UNKNOWN_ERROR = Component.translatable("command.fairgrounds.unknown_error");
 	public static final Component DATA_PAD = Component.translatable("command.fairgrounds.booth.data.pad");
 	public static final Component NULL = Component.translatable("command.fairgrounds.booth.data.null");
 
@@ -139,87 +146,115 @@ public class BoothCommand {
 		return 0;
 	}
 
-	private static int setMarker(CommandSourceStack source, SubmissionData submission, ColumnPos pos) {
+	private static int setMarker(CommandSourceStack source, SubmissionData submission, ColumnPos pos) throws CommandSyntaxException {
 		FairgroundsCommands.sendTemporaryMessage(source, Text.compound(ASYNC_PREFIX, Component.translatable("command.fairgrounds.booth.updating")));
-		CompletableFuture.runAsync(() -> {
-			var response = Fairgrounds.platformData().api().patchBoothData(submission.id(), new BoothData(pos, null, null, null));
-			if (response.isError()) {
-				source.sendFailure(Component.translatable("command.fairgrounds.booth.marker.error", response.error().message()));
-				response.stderr(Fairgrounds.LOGGER, "Failed to update booth data for " + submission.id());
-				return;
-			}
 
-			SubmissionData data = response.getOrThrow();
-			Fairgrounds.platformData().updateSubmission(data);
+		UserData user = getUser(source);
+		updateData(user, submission.id(), new BoothData(pos, null, null, null))
+		  .thenAccept(data -> {
+			  Fairgrounds.platformData().updateSubmission(data);
 
-			source.sendSuccess(() -> Component.translatable("command.fairgrounds.booth.marker.updated", pos.x(), pos.z()), false);
-		});
+			  source.sendSuccess(() -> Component.translatable("command.fairgrounds.booth.marker.updated", pos.x(), pos.z()), false);
+		  }).exceptionallyCompose(throwable -> {
+			  source.sendFailure(failureMessage("command.fairgrounds.booth.marker.error", throwable));
+
+			  Fairgrounds.LOGGER.error("Failed to update booth data for {}", submission.id(), throwable);
+
+			  return CompletableFuture.failedStage(throwable);
+		  });
 
 		return 0;
 	}
 
-	private static int setWarp(CommandSourceStack source, SubmissionData submission, BlockPos pos, Direction direction) {
+	private static int setWarp(CommandSourceStack source, SubmissionData submission, BlockPos pos, Direction direction) throws CommandSyntaxException {
 		FairgroundsCommands.sendTemporaryMessage(source, Text.compound(ASYNC_PREFIX, Component.translatable("command.fairgrounds.booth.updating")));
-		CompletableFuture.runAsync(() -> {
-			var response = Fairgrounds.platformData().api().patchBoothData(submission.id(), new BoothData(null, new WarpCoordinates(pos, direction), null, null));
-			if (response.isError()) {
-				source.sendFailure(Component.translatable("command.fairgrounds.booth.warp.error", response.error().message()));
-				response.stderr(Fairgrounds.LOGGER, "Failed to update booth data for " + submission.id());
-				return;
-			}
 
-			SubmissionData data = response.getOrThrow();
-			Fairgrounds.platformData().updateSubmission(data);
+		UserData user = getUser(source);
+		updateData(user, submission.id(), new BoothData(null, new WarpCoordinates(pos, direction), null, null))
+		  .thenAccept(data -> {
+			  Fairgrounds.platformData().updateSubmission(data);
 
-			Component posText = Component
-			  .translatable("command.fairgrounds.booth.warp.pos", pos.getX(), pos.getY(), pos.getZ(), direction.getComponent())
-			  .withStyle(
-				s -> s.withColor(ChatFormatting.GREEN)
-				  .withClickEvent(new ClickEvent.SuggestCommand("/tp @s %d %d %d %d 0".formatted(pos.getX(), pos.getY(), pos.getZ(), direction.yaw())))
-				  .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip")))
-			  );
+			  Component posText = Component
+				.translatable("command.fairgrounds.booth.warp.pos", pos.getX(), pos.getY(), pos.getZ(), direction.getComponent())
+				.withStyle(
+				  s -> s.withColor(ChatFormatting.GREEN)
+					.withClickEvent(new ClickEvent.SuggestCommand("/tp @s %d %d %d %d 0".formatted(pos.getX(), pos.getY(), pos.getZ(), direction.yaw())))
+					.withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip")))
+				);
 
-			source.sendSuccess(() -> Component.translatable("command.fairgrounds.booth.warp.updated", posText), false);
-		});
+			  source.sendSuccess(() -> Component.translatable("command.fairgrounds.booth.warp.updated", posText), false);
+		  }).exceptionallyCompose(throwable -> {
+			  source.sendFailure(failureMessage("command.fairgrounds.booth.warp.error", throwable));
+
+			  Fairgrounds.LOGGER.error("Failed to update booth data for {}", submission.id(), throwable);
+
+			  return CompletableFuture.failedStage(throwable);
+		  });
 
 		return 0;
 	}
 
-	private static int setIcon(CommandSourceStack source, SubmissionData submission, String icon) {
+	private static int setIcon(CommandSourceStack source, SubmissionData submission, String icon) throws CommandSyntaxException {
 		FairgroundsCommands.sendTemporaryMessage(source, Text.compound(ASYNC_PREFIX, Component.translatable("command.fairgrounds.booth.updating")));
-		CompletableFuture.runAsync(() -> {
-			var response = Fairgrounds.platformData().api().patchBoothData(submission.id(), new BoothData(null, null, icon, null));
-			if (response.isError()) {
-				source.sendFailure(Component.translatable("command.fairgrounds.booth.icon.error", response.error().message()));
-				response.stderr(Fairgrounds.LOGGER, "Failed to update booth data for " + submission.id());
-				return;
-			}
 
-			SubmissionData data = response.getOrThrow();
+		UserData user = getUser(source);
+
+		updateData(user, submission.id(), new BoothData(null, null, icon, null))
+		  .thenAccept(data -> {
 			Fairgrounds.platformData().updateSubmission(data);
 
 			source.sendSuccess(() -> Component.translatable("command.fairgrounds.booth.icon.updated", icon), false);
-		});
+		  }).exceptionallyCompose(throwable -> {
+			  source.sendFailure(failureMessage("command.fairgrounds.booth.icon.error", throwable));
+
+			  Fairgrounds.LOGGER.error("Failed to update booth data for {}", submission.id(), throwable);
+
+			  return CompletableFuture.failedStage(throwable);
+		  });
 
 		return 0;
 	}
 
-	private static int setStatus(CommandSourceStack source, SubmissionData submission, BoothStatus status) {
+	private static int setStatus(CommandSourceStack source, SubmissionData submission, BoothStatus status) throws CommandSyntaxException {
 		FairgroundsCommands.sendTemporaryMessage(source, Text.compound(ASYNC_PREFIX, Component.translatable("command.fairgrounds.booth.updating")));
-		CompletableFuture.runAsync(() -> {
-			var response = Fairgrounds.platformData().api().patchBoothData(submission.id(), new BoothData(null, null, null, status));
-			if (response.isError()) {
-				source.sendFailure(Component.translatable("command.fairgrounds.booth.status.error", response.error().message()));
-				response.stderr(Fairgrounds.LOGGER, "Failed to update booth data for " + submission.id());
-				return;
-			}
 
-			SubmissionData data = response.getOrThrow();
-			Fairgrounds.platformData().updateSubmission(data);
+		UserData user = getUser(source);
 
-			source.sendSuccess(() -> Component.translatable("command.fairgrounds.booth.status.updated", status.getComponent()), false);
-		});
+		updateData(user, submission.id(), new BoothData(null, null, null, status))
+		  .thenAccept(data -> {
+			  Fairgrounds.platformData().updateSubmission(data);
+
+			  source.sendSuccess(() -> Component.translatable("command.fairgrounds.booth.status.updated", status.getComponent()), false);
+		  }).exceptionallyCompose(throwable -> {
+			  throwable = Exceptions.cleanup(throwable.getCause());
+			  source.sendFailure(failureMessage("command.fairgrounds.booth.status.error", throwable));
+
+			  Fairgrounds.LOGGER.error("Failed to update booth data for {}", submission.id(), throwable);
+
+			  return CompletableFuture.failedStage(throwable);
+		  });
 
 		return 0;
+	}
+
+	private static UserData getUser(CommandSourceStack source) throws CommandSyntaxException {
+		if (!source.isPlayer()) throw ERROR_NOT_PLAYER.create();
+
+		//noinspection DataFlowIssue
+		UserData user = Fairgrounds.platformData().getUser(source.getPlayer().getUUID());
+		if (user == null) {
+			throw ERROR_UNKNOWN_USER.create();
+		}
+
+		return user;
+	}
+
+	private static CompletableFuture<SubmissionData> updateData(UserData user, String submissionId, BoothData boothData) {
+		return Fairgrounds.platformData().api().patchBoothData(user.id(), submissionId, boothData);
+	}
+
+	private static Component failureMessage(String key, Throwable throwable) {
+		throwable = Exceptions.cleanup(throwable.getCause());
+		return Component.translatable(key, throwable instanceof ApiConnectionException ? throwable.getMessage() : UNKNOWN_ERROR);
 	}
 }

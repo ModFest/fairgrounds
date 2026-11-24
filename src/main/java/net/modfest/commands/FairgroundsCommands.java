@@ -7,10 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerPlayer;
 import net.modfest.commands.arguments.BoothStatusArgument;
-import net.modfest.commands.arguments.EnumArgument;
 import net.modfest.commands.arguments.SubmissionArgument;
 import net.modfest.commands.arguments.WarpDirectionArgument;
-import net.modfest.platform.data.BoothStatus;
 
 import static net.minecraft.commands.synchronization.SingletonArgumentInfo.contextFree;
 import static net.modfest.Fairgrounds.id;
@@ -26,6 +24,7 @@ public class FairgroundsCommands {
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
 			FairgroundsCommand.register(dispatcher);
 			BoothCommand.register(dispatcher);
+			FairgroundsDevCommand.register(dispatcher);
 		});
 	}
 

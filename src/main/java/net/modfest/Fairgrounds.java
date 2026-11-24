@@ -31,7 +31,8 @@ public class Fairgrounds implements ModInitializer {
 		});
 
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			dataManager.stopUpdater().thenCompose(_ -> dataManager.save());
+			// the server stops the executors on shutdown with a maximum of 3 seconds, so we won't wait for the data update to finish
+			dataManager.stopUpdater(true).thenCompose(_ -> dataManager.save());
 		});
 	}
 
@@ -42,7 +43,7 @@ public class Fairgrounds implements ModInitializer {
 	public static CompletableFuture<Void> reloadConfig() {
 		platformConfig = PlatformConfig.load();
 
-		return dataManager.stopUpdater()
+		return dataManager.stopUpdater(false)
 			.thenCompose(_ -> dataManager.save())
 			.thenCompose(_ -> new PlatformDataManager(platformConfig).start())
 			.thenAccept(manager -> dataManager = manager);

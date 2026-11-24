@@ -6,6 +6,7 @@
   "argument.fairgrounds.boot/warp/direction.descriptor": "warp direction",
 
   "command.fairgrounds.prefix.async": "[Async] ",
+  "command.fairgrounds.unknown_error": "Unknown error",
 
   "command.fairgrounds.booth.data.title": "Submission and booth data",
   "command.fairgrounds.booth.data.null": "Not set",
@@ -19,7 +20,9 @@
   "command.fairgrounds.booth.data.status": "Status: %s",
   "command.fairgrounds.booth.data.no_booth": "No booth data",
 
+  "command.fairgrounds.booth.error.not_a_player": "Command executor must be a player",
   "command.fairgrounds.booth.error.invalid_item": "Invalid item %s",
+  "command.fairgrounds.booth.error.unknown_user": "Unknown user",
   "command.fairgrounds.booth.updating": "Updating booth data",
 
   "command.fairgrounds.booth.marker.error": "Failed to update booth maker pos; %s",
