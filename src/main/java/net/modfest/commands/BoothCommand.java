@@ -90,13 +90,14 @@ public class BoothCommand {
 			  )
 			).then(literal("status")
 			  .then(argument("submission", SubmissionArgument.submission())
-				.then(argument("status", BoothStatusArgument.boothStatus()))
-				.executes(context -> {
-					CommandSourceStack source = context.getSource();
-					SubmissionData submission = SubmissionArgument.getSubmission(context, "submission");
-					BoothStatus status = BoothStatusArgument.getBoothStatus(context, "submission");
-					return setStatus(source, submission, status);
-				})
+				.then(argument("status", BoothStatusArgument.boothStatus())
+				  .executes(context -> {
+					  CommandSourceStack source = context.getSource();
+					  SubmissionData submission = SubmissionArgument.getSubmission(context, "submission");
+					  BoothStatus status = BoothStatusArgument.getBoothStatus(context, "status");
+					  return setStatus(source, submission, status);
+				  })
+				)
 			  )
 			)
 		);
