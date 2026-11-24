@@ -10,7 +10,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.modfest.util.Optionals;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -53,9 +52,17 @@ public class UserData {
 	private final List<SubmissionData> submissions = new ArrayList<>();
 	private final String id;
 	private final @Nullable String pronouns;
-	private List<UUID> minecraftAccounts;
+	private final List<UUID> minecraftAccounts;
 	private final @Nullable String discordId;
 	private final Role role;
+
+	public UserData(String id, @Nullable String pronouns, List<UUID> minecraftAccounts, @Nullable String discordId, Role role) {
+		this.id = id;
+		this.pronouns = pronouns;
+		this.minecraftAccounts = minecraftAccounts;
+		this.discordId = discordId;
+		this.role = role;
+	}
 
 	@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 	public UserData(String id, Optional<String> pronouns, List<UUID> minecraftAccounts, Optional<String> discordId, Role role) {
@@ -63,14 +70,6 @@ public class UserData {
 		this.pronouns = pronouns.orElse(null);
 		this.minecraftAccounts = minecraftAccounts;
 		this.discordId = discordId.orElse(null);
-		this.role = role;
-	}
-
-	public UserData(String id, @Nullable String pronouns, List<UUID> minecraftAccounts, @Nullable String discordId, Role role) {
-		this.id = id;
-		this.pronouns = pronouns;
-		this.minecraftAccounts = minecraftAccounts;
-		this.discordId = discordId;
 		this.role = role;
 	}
 

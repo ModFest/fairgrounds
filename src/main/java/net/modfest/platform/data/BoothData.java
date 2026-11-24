@@ -51,19 +51,19 @@ public class BoothData {
 
 	public BoothData() {}
 
+	public BoothData(@Nullable ColumnPos markerPos, @Nullable WarpCoordinates warp, @Nullable String itemIcon, @Nullable BoothStatus status) {
+		this.markerPos = markerPos;
+		this.warp = warp;
+		this.itemIcon = itemIcon;
+		this.status = status;
+	}
+
 	@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 	public BoothData(Optional<ColumnPos> markerPos, Optional<WarpCoordinates> warp, Optional<String> itemIcon, Optional<BoothStatus> status) {
 		this.markerPos = markerPos.orElse(null);
 		this.warp = warp.orElse(null);
 		this.itemIcon = itemIcon.orElse(null);
 		this.status = status.orElse(null);
-	}
-
-	public BoothData(@Nullable ColumnPos markerPos, @Nullable WarpCoordinates warp, @Nullable String itemIcon, @Nullable BoothStatus status) {
-		this.markerPos = markerPos;
-		this.warp = warp;
-		this.itemIcon = itemIcon;
-		this.status = status;
 	}
 
 	public @Nullable ColumnPos markerPos() {

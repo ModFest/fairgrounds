@@ -2,7 +2,6 @@ package net.modfest.platform.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -55,6 +54,15 @@ public class SubmissionData {
 	private final @Nullable BoothData boothData;
 	private final List<UUID> authorAccounts = new ArrayList<>();
 
+	public SubmissionData(String id, String name, @Nullable String modId, String description, List<String> authors, @Nullable BoothData boothData) {
+		this.id = id;
+		this.name = name;
+		this.modId = modId;
+		this.description = description;
+		this.authors = authors;
+		this.boothData = boothData;
+	}
+
 	@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 	public SubmissionData(String id, String name, Optional<String> modId, String description, List<String> authors, Optional<BoothData> boothData) {
 		this.id = id;
@@ -63,15 +71,6 @@ public class SubmissionData {
 		this.description = description;
 		this.authors = authors;
 		this.boothData = boothData.orElse(null);
-	}
-
-	public SubmissionData(String id, String name, @Nullable String modId, String description, List<String> authors, @Nullable BoothData boothData) {
-		this.id = id;
-		this.name = name;
-		this.modId = modId;
-		this.description = description;
-		this.authors = authors;
-		this.boothData = boothData;
 	}
 
 	public String id() {
