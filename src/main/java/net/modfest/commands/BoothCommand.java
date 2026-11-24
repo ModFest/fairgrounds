@@ -75,8 +75,6 @@ public class BoothCommand {
 				)
 			  )
 			).then(literal("icon")
-			  // TODO: do we want this to be accessible to all booth authors?
-			  .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
 			  .then(argument("submission", SubmissionArgument.submission())
 				.then(argument("item", ResourceKeyArgument.key(Registries.ITEM))
 				  .executes(context -> {
