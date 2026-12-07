@@ -1,5 +1,5 @@
 [versions]
-loom = "1.18-SNAPSHOT"
+loom = "1.19-SNAPSHOT"
 minotaur = "2.+"
 
 mc = "26.4-rc-2"
