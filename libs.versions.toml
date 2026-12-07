@@ -2,11 +2,11 @@
 loom = "1.18-SNAPSHOT"
 minotaur = "2.+"
 
-mc = "26.3"
+mc = "26.4-rc-2"
 fl = "0.19.5"
-fapi = "0.160.4+26.3"
+fapi = "0.169.2+26.4"
 
-placeholder = "3.2.0+26.3"
+placeholder = "3.3.0+26.4"
 # yacl = "3.9.7+26.3-fabric"
 
 commonsText = "1.15.0"
