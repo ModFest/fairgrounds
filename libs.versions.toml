@@ -2,7 +2,7 @@
 loom = "1.19-SNAPSHOT"
 minotaur = "2.+"
 
-mc = "26.4-rc-2"
+mc = "26.4"
 fl = "0.20.0"
 fapi = "0.169.2+26.4"
 
