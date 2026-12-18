@@ -1,7 +1,6 @@
 package net.modfest.util;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -11,7 +10,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
-@NullMarked
 public class SimpleDefaultedMap<M extends Map<K, V>, K, V> implements DefaultedMap<K, V> {
 	private final Function<K, V> defaultValue;
 	private final M delegate;

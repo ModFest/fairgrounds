@@ -4,7 +4,6 @@ import com.google.common.hash.HashCode;
 import com.google.common.hash.HashFunction;
 import com.google.common.hash.Hasher;
 import io.netty.buffer.ByteBuf;
-import org.jspecify.annotations.NullMarked;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,7 +16,6 @@ import java.nio.charset.Charset;
 import java.util.Objects;
 
 @SuppressWarnings("UnstableApiUsage")
-@NullMarked
 public class HashingByteBuf extends WrappedByteBuf {
 	private final HashFunction hashFunction;
 	private Hasher hasher;

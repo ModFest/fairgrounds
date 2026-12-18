@@ -1,11 +1,9 @@
 package net.modfest.util;
 
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
-@NullMarked
 public interface DefaultedMap<K, V> extends Map<K, V> {
 	<M extends Map<K, V>> M getDelegate();
 

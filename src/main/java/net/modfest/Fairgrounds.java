@@ -8,13 +8,11 @@ import net.minecraft.resources.Identifier;
 import net.modfest.commands.FairgroundsCommands;
 import net.modfest.config.PlatformConfig;
 import net.modfest.platform.data.PlatformDataManager;
-import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.CompletableFuture;
 
-@NullMarked
 public class Fairgrounds implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger("Fairgrounds");
 	public static final String MOD_ID = "fairgrounds";
