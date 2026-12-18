@@ -4,9 +4,11 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.ResourceKeyArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.core.BlockPos;
@@ -47,7 +49,7 @@ public class BoothCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
 		  literal("booth")
-			.requires(CommandSourceStack::isPlayer)
+			.requires(PermissionPredicates.custom(context -> context.type() == PermissionContext.Type.PLAYER, false))
 			.then(literal("data")
 			  .then(argument("submission", SubmissionArgument.submission())
 				.executes(context -> {
@@ -83,12 +85,11 @@ public class BoothCommand {
 			  )
 			).then(literal("icon")
 			  .then(argument("submission", SubmissionArgument.submission())
-				.then(argument("item", ResourceKeyArgument.key(Registries.ITEM))
+				.then(argument("item", ResourceArgument.resource(Registries.ITEM))
 				  .executes(context -> {
 					  CommandSourceStack source = context.getSource();
 					  SubmissionData submission = SubmissionArgument.getSubmission(context, "submission");
-					  // Doesn't currently validate if the item exists, but is currently limited to admins
-					  String icon = ResourceKeyArgument.getRegistryKey(context, "item", Registries.ITEM, ERROR_INVALID_ITEM).identifier().toString();
+					  String icon = ResourceArgument.getResource(context, "item", Registries.ITEM).key().identifier().toString();
 					  return setIcon(source, submission, icon);
 				  })
 				)

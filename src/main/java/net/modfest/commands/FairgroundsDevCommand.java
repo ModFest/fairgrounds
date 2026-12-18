@@ -2,6 +2,7 @@ package net.modfest.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,7 @@ public class FairgroundsDevCommand {
 
 		dispatcher.register(
 		  literal("fairgrounds-dev")
-			.requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 			.then(literal("dump")
 			  .then(literal("users")
 				.executes(context -> {

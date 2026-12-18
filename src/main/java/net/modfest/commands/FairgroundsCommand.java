@@ -1,6 +1,7 @@
 package net.modfest.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.modfest.Fairgrounds;
@@ -13,7 +14,7 @@ public class FairgroundsCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
 		  literal("fairgrounds")
-			.requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 			.then(literal("reload_config")
 			  .executes(context -> {
 				  CommandSourceStack source = context.getSource();
