@@ -1,6 +1,9 @@
 package net.modfest.commands;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -10,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.modfest.commands.arguments.BoothStatusArgument;
 import net.modfest.commands.arguments.SubmissionArgument;
 import net.modfest.commands.arguments.WarpDirectionArgument;
+
+import java.util.function.Predicate;
 
 import static net.modfest.Fairgrounds.id;
 
@@ -37,5 +42,12 @@ public class FairgroundsCommands {
 				source.sendSystemMessage(message);
 			}
 		}
+	}
+
+	static <S extends PermissionContextOwner> Predicate<S> requirePlayer() {
+		return PermissionPredicates.custom(context -> {
+			CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+			return source != null && source.isPlayer();
+		}, false);
 	}
 }
